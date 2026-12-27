@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Clean Africa">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.0">
+<link rel="stylesheet" href="styles.css?v=3.1">
 <style>
 :root{color-scheme:light dark;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--bg:light-dark(#f3f4f2,#121614);--card:light-dark(#ffffff,#1b201d);--ink:light-dark(#16201c,#e8ece9);--soft:light-dark(#5b6762,#9aa6a0);--line:light-dark(#dde2df,#2c3430);--brand:#0b5a4a;--brand2:light-dark(#0b5a4a,#3fb28f);--acc:#ff6a13;--ok:#1a9641;--warn:#f0a202;--bad:#d7263d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -43,7 +43,7 @@ nav a.cta{background:var(--acc)}
 #who button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px}
 #mode{font-size:13px;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.14)}
 #net{white-space:nowrap;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:#f0a202;color:#1b1b1b}
-#btnInstall{background:var(--acc)!important}
+#btnInstall,#majBtn{background:var(--acc)!important}
 #demoRole{width:auto;min-height:38px;padding:4px 8px;font-size:14px;background:#fff;color:#16201c;border:0}
 </style>
 <header>
@@ -55,7 +55,7 @@ nav a.cta{background:var(--acc)}
     <a href="#tableau" data-v="tableau" hidden>Tableau de bord</a>
     <a href="#admin" data-v="admin" hidden>Administration</a>
   </nav>
-  <div id="who"><span id="net" hidden>Hors ligne</span><button id="btnInstall" type="button" hidden>Installer l'application</button><span id="mode">Chargement…</span><select id="demoRole" aria-label="Rôle à prévisualiser (démo)" hidden></select><button id="btnLogin" type="button" hidden>Connexion</button></div>
+  <div id="who"><span id="net" hidden>Hors ligne</span><button id="majBtn" type="button" hidden>Mettre à jour</button><button id="btnInstall" type="button" hidden>Installer l'application</button><span id="mode">Chargement…</span><select id="demoRole" aria-label="Rôle à prévisualiser (démo)" hidden></select><button id="btnLogin" type="button" hidden>Connexion</button></div>
 </header>
 
 <style>
@@ -133,13 +133,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 #corrview h2{font-size:clamp(24px,3.5vw,34px);line-height:1.1;margin:4px 0}
 .citem{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
 .citem.hot{border:2px solid #ff6a13}
+.citem .pill{margin:4px 0}
+.cjour{font-size:16px;margin:18px 0 8px}
 .citem>div:first-child{flex:1 1 260px}
 </style>
 <section id="corrview" aria-labelledby="cTitle">
   <h2 id="cTitle">Points à corriger</h2>
   <p class="note" id="cSub" style="margin:0 0 12px"></p>
   <div class="tools"><label>Rechercher<input type="search" id="cQ" placeholder="Lieu, contrôleur, type…"></label>
-    <label>Trier<select id="cTri"><option value="distance">Les plus proches</option><option value="repete">Les plus signalés</option><option value="date">Les plus récents</option></select></label>
+    <label>Date de signalement<select id="cTri"><option value="ancien">Les plus anciens</option><option value="recent">Les plus récents</option></select></label>
     <button class="btn alt" type="button" id="cLoc">Me localiser</button></div>
   <div id="cList"></div>
 </section>
@@ -248,11 +250,13 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
       <button class="btn alt" type="button" id="admReset" hidden>Réinitialiser la démo</button>
     </div>
     <p class="note" id="admMsg"></p>
+    <div class="acts"><button class="btn" type="button" data-vers="boxPav">PAV</button><button class="btn" type="button" data-vers="boxCirc">Circuits</button><button class="btn alt" type="button" data-vers="boxEquipe">Comptes et rôles</button><button class="btn alt" type="button" data-vers="koboBox">KoboToolbox</button></div>
+    <p class="note" id="version" style="margin:10px 0 0"></p>
   </div>
-  <div class="box"><h3>Équipe et rôles</h3><p class="note" id="usersNote">Créez les comptes dans Supabase (Authentication › Users › Add user, « Auto Confirm User » coché), puis donnez ici à chacun son <b>nom</b> et son <b>rôle</b>. Tant qu'il est « En attente », un compte ne voit rien. Le nom est pré-rempli dans les formulaires Kobo et sert aux statistiques par agent.<br>
+  <div class="box" id="boxEquipe"><h3>Équipe et rôles</h3><p class="note" id="usersNote">Créez les comptes dans Supabase (Authentication › Users › Add user, « Auto Confirm User » coché), puis donnez ici à chacun son <b>nom</b> et son <b>rôle</b>. Tant qu'il est « En attente », un compte ne voit rien. Le nom est pré-rempli dans les formulaires Kobo et sert aux statistiques par agent.<br>
     <b>Contrôleur géolocalisation</b> : signale avec le formulaire « catalogue ». <b>Superviseur collecte</b> : prouve les corrections. <b>Suivi</b> (responsables collecte et géolocalisation, DAF) : tableau de bord en lecture seule. <b>Administrateur</b> : tout.</p><div class="scroll"><table class="stack" id="tblUsers"><thead><tr><th>Compte</th><th>Nom</th><th>Rôle</th><th></th></tr></thead><tbody></tbody></table></div></div>
   <div class="box" id="koboBox"><h3>Connexion KoboToolbox</h3><div id="koboInfo"></div></div>
-  <div class="box"><h3>Points d'apport volontaire (PAV)</h3>
+  <div class="box" id="boxPav"><h3>Points d'apport volontaire (PAV)</h3>
     <div class="acts">
       <button class="btn acc" type="button" id="admAddPav">Ajouter un PAV</button>
       <button class="btn" type="button" id="impPav">Importer</button>
@@ -263,7 +267,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
     <div class="scroll"><table class="stack" id="tblPav"><thead><tr><th>Code</th><th>Lieu</th><th>Arrondissement</th><th>Type</th><th>État</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="pnav" style="margin-top:10px"><button class="btn alt" type="button" id="pavPrec" aria-label="PAV précédents">‹</button><span class="note" id="pavPg"></span><button class="btn alt" type="button" id="pavSuiv" aria-label="PAV suivants">›</button></div>
   </div>
-  <div class="box"><h3>Circuits et tronçons</h3>
+  <div class="box" id="boxCirc"><h3>Circuits et tronçons</h3>
     <div class="acts">
       <button class="btn acc" type="button" id="admAddCirc">Ajouter un circuit</button>
       <button class="btn acc" type="button" id="admAddTron">Dessiner un tronçon</button>
@@ -307,7 +311,7 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 <div id="toast" role="status" hidden></div>
 
 <script src="leaflet.js?v=1.9.4"></script>
-<script src="supabase.js?v=3.0"></script>
-<script src="app.js?v=3.0"></script>
+<script src="supabase.js?v=3.1"></script>
+<script src="app.js?v=3.1"></script>
 </body>
 </html>
