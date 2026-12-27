@@ -1,0 +1,7 @@
+Collecte Clean Africa
+© 2026. Tous droits réservés.
+
+Le code, la présentation et les données de cette application ne sont pas libres de droits.
+Toute copie, modification, redistribution ou réutilisation, même partielle, est interdite sans autorisation écrite.
+
+Composants tiers, sous leurs propres licences : Leaflet (BSD-2-Clause), supabase-js (MIT), police Geist (SIL OFL 1.1).
