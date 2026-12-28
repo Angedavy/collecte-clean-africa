@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Clean Africa">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.2.1">
+<link rel="stylesheet" href="styles.css?v=3.3">
 <style>
 :root{color-scheme:light dark;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--bg:light-dark(#f3f4f2,#121614);--card:light-dark(#ffffff,#1b201d);--ink:light-dark(#16201c,#e8ece9);--soft:light-dark(#5b6762,#9aa6a0);--line:light-dark(#dde2df,#2c3430);--brand:#0b5a4a;--brand2:light-dark(#0b5a4a,#3fb28f);--acc:#ff6a13;--ok:#1a9641;--warn:#f0a202;--bad:#d7263d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -136,12 +136,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .citem .pill{margin:4px 0}
 .cjour{font-size:16px;margin:18px 0 8px}
 .citem>div:first-child{flex:1 1 260px}
+#cSeg{display:flex;margin-bottom:12px}#cSeg button{flex:1 1 auto;padding:10px 8px}
+#cJour{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px}
 </style>
 <section id="corrview" aria-labelledby="cTitle">
-  <h2 id="cTitle">Points à corriger</h2>
+  <h2 id="cTitle">Signalements et corrections</h2>
   <p class="note" id="cSub" style="margin:0 0 12px"></p>
-  <div class="tools"><label>Rechercher<input type="search" id="cQ" placeholder="Lieu, contrôleur, type…"></label>
-    <label>Date de signalement<select id="cTri"><option value="ancien">Les plus anciens</option><option value="recent">Les plus récents</option></select></label>
+  <div class="seg" id="cSeg" role="group" aria-label="Signalements à afficher"></div>
+  <div class="tools"><label>Rechercher<input type="search" id="cQ" placeholder="Lieu, contrôleur, superviseur…"></label>
+    <label>Signalés le<input type="date" id="cJour"></label>
+    <label>Ordre des dates<select id="cTri"><option value="ancien">Les plus anciens d'abord</option><option value="recent">Les plus récents d'abord</option></select></label>
+    <button class="btn alt" type="button" id="cToutes" hidden>Toutes les dates</button>
     <button class="btn alt" type="button" id="cLoc">Me localiser</button></div>
   <div id="cList"></div>
 </section>
@@ -167,12 +172,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .pnav input{width:auto;min-height:44px}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--soft);margin:-4px 0 6px}
 .legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.chart svg{width:100%;height:auto;display:block}
+.chart svg{max-width:100%;display:block}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .chart .tick{fill:var(--soft);font-size:11px}
 .chart .s1{fill:var(--s1)}.chart .s2{fill:var(--s2)}
-.chart .hit{fill:transparent}.chart .col:hover .hit{fill:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06))}
-.hotbox{border-color:#ff6a13}
+.chart .val{fill:var(--ink);font-size:11px;font-weight:600}
+.chart .col{cursor:pointer}.chart .hit{fill:transparent}.chart .sel .hit{fill:light-dark(rgba(11,90,74,.1),rgba(63,178,143,.16))}.chart .col:hover .hit{fill:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.06))}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:22px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .box h3{margin:0 0 10px;font-size:16px}
@@ -201,10 +206,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="box" style="margin-bottom:14px"><h3 id="chartTitle">Signalements et corrections</h3>
+    <div class="seg" id="gSeg" role="group" aria-label="Regrouper le graphique" style="margin-bottom:12px"><button type="button" data-u="jour">Par jour</button><button type="button" data-u="semaine">Par semaine</button><button type="button" data-u="mois">Par mois</button></div>
     <div class="legend"><span><i style="background:var(--s1)"></i>Signalements</span><span><i style="background:var(--s2)"></i>Corrections</span></div>
-    <div id="chart" class="chart"></div></div>
-  <div class="box hotbox" style="margin-bottom:14px"><h3>Lieux signalés 3 fois ou plus dans la semaine</h3><p class="note" id="repNote" style="margin:-4px 0 8px"></p>
-    <div class="scroll"><table class="stack" id="tblRep"><thead><tr><th>Lieu</th><th>Semaine du</th><th>Signalements</th><th>Dates</th><th>Contrôleurs</th><th>État</th></tr></thead><tbody></tbody></table></div></div>
+    <div id="chart" class="chart"></div><p class="note" id="chartNote" style="margin:8px 0 0"></p></div>
   <div class="grid3">
     <div class="box"><h3>Signalements par type</h3><div id="byType"></div></div>
     <div class="box"><h3>Signalements par arrondissement</h3><div id="byArr"></div></div>
@@ -324,7 +328,7 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 <div id="toast" role="status" hidden></div>
 
 <script src="leaflet.js?v=1.9.4"></script>
-<script src="supabase.js?v=3.2.1"></script>
-<script src="app.js?v=3.2.1"></script>
+<script src="supabase.js?v=3.3"></script>
+<script src="app.js?v=3.3"></script>
 </body>
 </html>
