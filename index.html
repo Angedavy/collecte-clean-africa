@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Clean Africa">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3.4">
+<link rel="stylesheet" href="styles.css?v=3.5">
 <style>
 :root{color-scheme:light dark;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--bg:light-dark(#f3f4f2,#121614);--card:light-dark(#ffffff,#1b201d);--ink:light-dark(#16201c,#e8ece9);--soft:light-dark(#5b6762,#9aa6a0);--line:light-dark(#dde2df,#2c3430);--brand:#0b5a4a;--brand2:light-dark(#0b5a4a,#3fb28f);--acc:#ff6a13;--ok:#1a9641;--warn:#f0a202;--bad:#d7263d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -254,7 +254,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
       <button class="btn alt" type="button" id="admReset" hidden>Réinitialiser la démo</button>
     </div>
     <p class="note" id="admMsg"></p>
-    <div class="acts"><button class="btn" type="button" data-vers="boxPav">PAV</button><button class="btn" type="button" data-vers="boxCirc">Circuits</button><button class="btn alt" type="button" data-vers="boxEquipe">Comptes et rôles</button><button class="btn alt" type="button" data-vers="koboBox">KoboToolbox</button></div>
+    <div class="acts"><button class="btn" type="button" data-vers="boxPav">PAV</button><button class="btn" type="button" data-vers="boxCirc">Circuits</button><button class="btn alt" type="button" data-vers="boxEquipe">Comptes et rôles</button><button class="btn alt" type="button" data-vers="koboBox">KoboToolbox</button><button class="btn alt" type="button" data-vers="boxJour">Journal</button></div>
     <p class="note" id="version" style="margin:10px 0 0"></p>
   </div>
   <div class="box" id="boxEquipe"><h3>Équipe et rôles</h3><p class="note" id="usersNote">Créez les comptes dans Supabase (Authentication › Users › Add user, « Auto Confirm User » coché), puis donnez ici à chacun son <b>nom</b> et son <b>rôle</b>. Tant qu'il est « En attente », un compte ne voit rien. Le nom est pré-rempli dans les formulaires Kobo et sert aux statistiques par agent.<br>
@@ -281,6 +281,12 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
     <p class="note" style="margin:8px 0 12px">Le GeoJSON contient les tracés. L'Excel ne contient que les informations : l'importer ne touche pas aux tracés.</p>
     <label style="max-width:360px;margin-bottom:10px">Filtrer<input type="search" id="admCircQ" placeholder="Nom, code, arrondissement…"></label>
     <div class="scroll"><table class="stack" id="tblCirc"><thead><tr><th>Code</th><th>Nom</th><th>Arrondissement</th><th>Tronçons</th><th>Longueur</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div class="box" id="boxJour"><h3>Journal des modifications</h3>
+    <p class="note" style="margin:0 0 12px">Qui a ajouté, modifié ou supprimé quoi, et quand. La base le tient toute seule ; personne ne peut l'effacer depuis l'application.</p>
+    <div class="tools"><label>Éléments<select id="jObjet"><option value="">Tous</option></select></label><button class="btn alt" type="button" id="jMaj">Actualiser</button></div>
+    <div class="scroll"><table class="stack" id="tblJour"><thead><tr><th>Date</th><th>Qui</th><th>Action</th><th>Élément</th><th>Détail</th></tr></thead><tbody></tbody></table></div>
+    <button class="btn alt" type="button" id="jPlus" hidden style="margin-top:10px">Afficher la suite</button>
   </div>
 </section>
 
@@ -328,7 +334,7 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 <div id="toast" role="status" hidden></div>
 
 <script src="leaflet.js?v=1.9.4"></script>
-<script src="supabase.js?v=3.4"></script>
-<script src="app.js?v=3.4"></script>
+<script src="supabase.js?v=3.5"></script>
+<script src="app.js?v=3.5"></script>
 </body>
 </html>
